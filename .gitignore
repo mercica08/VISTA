@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+clips/
+events.json
+settings.json
+*.pt
+test.jpg

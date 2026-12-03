@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISTA – Virtual Cane</title>
+<style>
+  :root { --bg:#0e1620; --card:#16222f; --line:#263548; --text:#e8eef5; --muted:#8da2b8; --ok:#3ddc97; --warn:#ffb547; --bad:#ff5d6c; --accent:#4cc9f0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:40px; height:40px; }
+  h1 { font-size:20px; line-height:1; margin:0; letter-spacing:.12em; }
+  .sub { color:var(--muted); font-size:12px; margin-top:4px; letter-spacing:.05em; }
+  .pill { padding:4px 12px; border-radius:99px; font-size:13px; border:1px solid var(--line); color:var(--muted); }
+  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.bad { color:var(--bad); border-color:var(--bad); }
+  main { max-width:1050px; margin:0 auto; padding:16px 20px 40px; display:grid; gap:14px; grid-template-columns:repeat(12,1fr); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card h2 { margin:0 0 12px; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:600; }
+  .s12 { grid-column:span 12; } .s7 { grid-column:span 7; } .s5 { grid-column:span 5; } .s6 { grid-column:span 6; }
+  @media (max-width:820px) { .s7,.s5,.s6 { grid-column:span 12; } }
+  button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:#1d2c3d; color:var(--text); padding:9px 14px; }
+  button:hover { border-color:var(--accent); }
+  button.sos { background:var(--bad); color:#2b0509; border-color:var(--bad); font-weight:800; font-size:20px; padding:18px 10px; }
+  button.cancel { background:var(--ok); color:#05261a; border-color:var(--ok); font-weight:800; font-size:20px; padding:18px 10px; }
+  button.fall { background:#2a2030; border-color:var(--bad); color:var(--bad); font-weight:700; padding:12px; }
+  .bigrow { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .slider { margin:0 0 14px; }
+  .slider .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
+  .slider b { font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .tag { padding:2px 9px; border-radius:99px; font-size:12px; border:1px solid var(--line); color:var(--muted); }
+  .tag.ok { color:var(--ok); border-color:var(--ok); } .tag.warn { color:var(--warn); border-color:var(--warn); } .tag.bad { color:var(--bad); border-color:var(--bad); }
+  .motors { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; text-align:center; }
+  .motor { background:#111b27; border-radius:12px; padding:12px 4px; }
+  .motor .dot { width:34px; height:34px; border-radius:50%; margin:0 auto 6px; background:#2a3a4d; }
+  .motor small { color:var(--muted); display:block; }
+  @keyframes buzz { 0%,100% { transform:scale(1); } 50% { transform:scale(1.28); } }
+  .muted { color:var(--muted); font-size:13px; }
+  #banner { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; font-size:16px; }
+  #banner.bad { border-color:var(--bad); background:#2a1620; } #banner.ok { border-color:var(--ok); } #banner.warn { border-color:var(--warn); }
+  select, input[type=number] { padding:8px; background:#111b27; color:var(--text); border:1px solid var(--line); border-radius:8px; font:inherit; }
+  input[type=number] { width:130px; }
+  label.chk { display:flex; align-items:center; gap:8px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 3 A21 21 0 0 1 45 24" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      <path d="M24 45 A21 21 0 0 1 3 24" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      <path d="M6 24 Q24 9 42 24 Q24 39 6 24 Z" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="6.5" fill="#4cc9f0"/><circle cx="24" cy="24" r="2.6" fill="#0e1620"/>
+    </svg>
+    <div><h1>VISTA · VIRTUAL CANE</h1><div class="sub">Simulates the cane's sensors and buttons – talks to the dashboard like the real ESP32 will</div></div>
+  </div>
+  <div class="row"><span class="pill" id="conn">connecting…</span><a href="/" target="_blank">Open dashboard</a></div>
+</header>
+
+<main>
+  <section class="card s12" id="banner"></section>
+
+  <section class="card s7">
+    <h2>Ultrasonic sensors (distance in cm)</h2>
+    <div id="sliders"></div>
+    <div class="row">
+      <span class="muted">Try a situation:</span>
+      <button onclick="scene({front:200,left:200,right:200,back:200,down:100})">Clear path</button>
+      <button onclick="scene({front:35,left:200,right:200,back:200,down:100})">Wall ahead</button>
+      <button onclick="scene({front:200,left:200,right:200,back:200,down:175})">Step down</button>
+      <button onclick="scene({front:90,left:45,right:70,back:200,down:100})">Crowded</button>
+      <button onclick="scene({front:200,left:200,right:200,back:30,down:100})">Someone behind</button>
+    </div>
+  </section>
+
+  <section class="card s5">
+    <h2>Cane buttons</h2>
+    <div class="bigrow">
+      <button class="sos" onclick="send('/api/trigger',{type:'sos',source:'cane'})">SOS</button>
+      <button class="cancel" onclick="send('/api/cancel')">CANCEL</button>
+    </div>
+    <button class="fall" style="width:100%" onclick="send('/api/trigger',{type:'fall',source:'cane'})">Simulate a fall (motion sensor)</button>
+    <p class="muted" id="pressed" style="margin-bottom:0"></p>
+  </section>
+
+  <section class="card s7">
+    <h2>Vibration motors (strength follows the dashboard setting)</h2>
+    <div class="motors" id="motors"></div>
+    <p class="muted" style="margin-bottom:0">Faster pulsing = closer. On an Android phone you can also feel it (switch on “Phone vibrates”).</p>
+  </section>
+
+  <section class="card s5">
+    <h2>Audio feedback</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="chk"><input type="checkbox" id="voiceOn"> Voice on</label>
+      <select id="lang"><option value="en">English</option><option value="ta">தமிழ் (Tamil)</option><option value="hi">हिन्दी (Hindi)</option></select>
+    </div>
+    <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="vibOn"> Phone vibrates</label>
+    <div class="muted" id="voiceNote">Tick “Voice on” to hear warnings through this device's speaker or earphone.</div>
+    <div class="muted" id="lastSaid" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card s12">
+    <h2>GPS location sent with the sensor data</h2>
+    <div class="row">
+      <input type="number" id="lat" step="0.00001" placeholder="latitude">
+      <input type="number" id="lng" step="0.00001" placeholder="longitude">
+      <button onclick="useMyLocation()">Use my location</button>
+      <button onclick="clearLoc()">Use dashboard default</button>
+      <span class="muted" id="locnote"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DIRS = ['front', 'left', 'right', 'back', 'down'];
+const NAMES = {front: 'Front', left: 'Left', right: 'Right', back: 'Back', down: 'Down (ground)'};
+const vals = {front: 200, left: 200, right: 200, back: 200, down: 100};
+let S = {warn_cm: 100, danger_cm: 50, vibration: 7, language: 'en', ground_normal_cm: 100, ground_tolerance_cm: 25};
+let loc = null, prev = {}, langInit = false;
+window.__spoken = [];
+
+// ---------- words for the voice ----------
+const LANGTAG = {en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN'};
+const W = {
+  en: {dir: {front: 'ahead', left: 'on your left', right: 'on your right', back: 'behind you'},
+       warn: d => `Obstacle ${d}`, danger: d => `Stop. Obstacle very close ${d}`,
+       drop: 'Careful. Step down ahead', raised: 'Careful. Step up ahead'},
+  ta: {dir: {front: 'முன்னால்', left: 'இடதுபுறம்', right: 'வலதுபுறம்', back: 'பின்னால்'},
+       warn: d => `${d} தடை`, danger: d => `நில்லுங்கள். ${d} தடை மிக அருகில்`,
+       drop: 'கவனம். முன்னால் கீழே பள்ளம்', raised: 'கவனம். முன்னால் மேலே படி'},
+  hi: {dir: {front: 'आगे', left: 'बाईं ओर', right: 'दाईं ओर', back: 'पीछे'},
+       warn: d => `${d} बाधा`, danger: d => `रुकिए। ${d} बाधा बहुत पास`,
+       drop: 'सावधान। आगे नीचे गड्ढा', raised: 'सावधान। आगे ऊपर सीढ़ी'},
+};
+
+// ---------- levels ----------
+const RANK = {ok: 0, flat: 0, warn: 1, raised: 1, danger: 2, drop: 2};
+function levelOf(dir, d) {
+  if (dir === 'down') {
+    if (d > S.ground_normal_cm + S.ground_tolerance_cm) return 'drop';
+    if (d < S.ground_normal_cm - S.ground_tolerance_cm) return 'raised';
+    return 'flat';
+  }
+  if (d <= S.danger_cm) return 'danger';
+  if (d <= S.warn_cm) return 'warn';
+  return 'ok';
+}
+const COLOR = {ok: 'var(--ok)', flat: 'var(--ok)', warn: 'var(--warn)', raised: 'var(--warn)', danger: 'var(--bad)', drop: 'var(--bad)'};
+const TAGCLS = {ok: 'ok', flat: 'ok', warn: 'warn', raised: 'warn', danger: 'bad', drop: 'bad'};
+const TEXT = {ok: 'clear', flat: 'flat', warn: 'warning', raised: 'step up', danger: 'DANGER', drop: 'DROP'};
+
+// ---------- speech ----------
+function pickVoice(tag) {
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const base = tag.split('-')[0];
+  return vs.find(v => v.lang === tag) || vs.find(v => v.lang.startsWith(base)) || null;
+}
+function say(text, urgent) {
+  window.__spoken.push(text);
+  $('lastSaid').textContent = 'Last said: ' + text;
+  if (!$('voiceOn').checked || !window.speechSynthesis) return;
+  const lang = $('lang').value, u = new SpeechSynthesisUtterance(text);
+  u.lang = LANGTAG[lang];
+  const v = pickVoice(LANGTAG[lang]);
+  if (v) u.voice = v;
+  else $('voiceNote').textContent = 'This device has no ' + lang.toUpperCase() + ' voice installed, so it may sound wrong. Install the language voice in system settings, or use Chrome/Edge.';
+  if (urgent) speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+// ---------- evaluate sensors ----------
+function evaluate(speak) {
+  const lang = $('lang').value, w = W[lang];
+  DIRS.forEach(k => {
+    const lv = levelOf(k, vals[k]);
+    if (speak && RANK[lv] > (RANK[prev[k]] || 0)) {
+      if (k === 'down') say(lv === 'drop' ? w.drop : w.raised, lv === 'drop');
+      else say((lv === 'danger' ? w.danger : w.warn)(w.dir[k]), lv === 'danger');
+    }
+    prev[k] = lv;
+  });
+  renderMotors();
+}
+function renderMotors() {
+  $('motors').innerHTML = DIRS.map(k => {
+    const lv = levelOf(k, vals[k]);
+    const dur = RANK[lv] === 2 ? 0.25 : RANK[lv] === 1 ? 0.7 : 0;
+    const strength = 0.4 + 0.6 * (S.vibration / 10);
+    const anim = dur ? `animation:buzz ${dur}s infinite;opacity:${strength}` : '';
+    return `<div class="motor"><div class="dot" style="background:${dur ? COLOR[lv] : '#2a3a4d'};${anim}"></div>
+      <b style="font-size:13px">${k === 'down' ? 'Down' : NAMES[k]}</b><small>${TEXT[lv]}</small></div>`;
+  }).join('');
+  DIRS.forEach(k => {
+    const t = $('tag_' + k), lv = levelOf(k, vals[k]);
+    if (t) { t.textContent = TEXT[lv]; t.className = 'tag ' + TAGCLS[lv]; }
+  });
+}
+
+// ---------- sliders ----------
+function buildSliders() {
+  $('sliders').innerHTML = DIRS.map(k => `
+    <div class="slider"><div class="top"><span>${NAMES[k]}</span>
+      <span><b id="v_${k}">${vals[k]}</b> cm <span class="tag ok" id="tag_${k}">clear</span></span></div>
+      <input type="range" id="s_${k}" min="${k === 'down' ? 20 : 5}" max="250" value="${vals[k]}"></div>`).join('');
+  DIRS.forEach(k => $('s_' + k).addEventListener('input', e => {
+    vals[k] = Number(e.target.value); $('v_' + k).textContent = vals[k]; evaluate(true);
+  }));
+}
+function scene(o) {
+  Object.assign(vals, o);
+  DIRS.forEach(k => { $('s_' + k).value = vals[k]; $('v_' + k).textContent = vals[k]; });
+  evaluate(true);
+}
+
+// ---------- talking to the dashboard ----------
+function send(url, body) {
+  return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})})
+    .then(r => r.json()).then(r => { $('pressed').textContent = 'Sent: ' + url.replace('/api/', '') + ' → ' + (r.result || 'ok'); poll(); })
+    .catch(() => { $('pressed').textContent = 'Could not reach the dashboard.'; });
+}
+function pushSensors() {
+  const body = {...vals};
+  if (loc) { body.lat = loc.lat; body.lng = loc.lng; }
+  fetch('/api/sensor', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+    .then(() => setConn(true)).catch(() => setConn(false));
+}
+function setConn(ok) { const c = $('conn'); c.textContent = ok ? 'Connected to dashboard' : 'Dashboard not reachable'; c.className = 'pill ' + (ok ? 'ok' : 'bad'); }
+
+function poll() {
+  fetch('/api/settings').then(r => r.json()).then(s => {
+    S = s;
+    if (!langInit) { langInit = true; if (W[s.language]) $('lang').value = s.language; }
+    evaluate(false);
+  }).catch(() => {});
+  fetch('/api/state').then(r => r.json()).then(d => {
+    const b = $('banner'), p = d.pending, last = d.events[0];
+    if (p) {
+      b.className = 'card s12 bad';
+      b.innerHTML = `<div><b>${p.type === 'fall' ? 'FALL' : 'SOS'}</b> – the caregiver is alerted in <b>${p.seconds_left}s</b> unless you press CANCEL.</div>`;
+    } else if (last && last.status === 'sent') {
+      b.className = 'card s12 warn';
+      b.innerHTML = `<div><b>Alert sent</b> to the caregiver (${last.type === 'fall' ? 'fall' : 'SOS'}, ${last.time}). Press CANCEL if it was a mistake.</div>`;
+    } else {
+      b.className = 'card s12 ok';
+      b.innerHTML = '<div><b>Cane ready.</b> Move the sliders to simulate obstacles, or press SOS / CANCEL.</div>';
+    }
+  }).catch(() => {});
+}
+
+// ---------- location ----------
+function applyLoc() {
+  const la = parseFloat($('lat').value), lo = parseFloat($('lng').value);
+  loc = (isFinite(la) && isFinite(lo)) ? {lat: la, lng: lo} : null;
+  $('locnote').textContent = loc ? 'Sending this location.' : 'Using the dashboard default location.';
+}
+['lat', 'lng'].forEach(id => $(id).addEventListener('input', applyLoc));
+function clearLoc() { $('lat').value = ''; $('lng').value = ''; applyLoc(); }
+function useMyLocation() {
+  if (!navigator.geolocation) { $('locnote').textContent = 'Location is not available in this browser.'; return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    $('lat').value = p.coords.latitude.toFixed(5); $('lng').value = p.coords.longitude.toFixed(5); applyLoc();
+  }, () => { $('locnote').textContent = 'Could not get the location (phones need https for this). Type the numbers instead.'; });
+}
+
+// ---------- phone vibration ----------
+setInterval(() => {
+  if (!$('vibOn').checked || !navigator.vibrate) return;
+  const worst = Math.max(...DIRS.map(k => RANK[levelOf(k, vals[k])]));
+  if (worst === 2) navigator.vibrate([150, 80, 150]); else if (worst === 1) navigator.vibrate(90);
+}, 800);
+
+// ---------- start ----------
+buildSliders(); renderMotors(); applyLoc(); poll();
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+$('lang').addEventListener('change', () => { $('voiceNote').textContent = ''; });
+setInterval(pushSensors, 400);
+setInterval(poll, 1000);
+</script>
+</body>
+</html>

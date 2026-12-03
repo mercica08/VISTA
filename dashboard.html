@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISTA – Vision Inspired Smart Travel Assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230e1620'/%3E%3Cpath d='M6 24Q24 9 42 24Q24 39 6 24Z' fill='none' stroke='%234cc9f0' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='6.5' fill='%234cc9f0'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0e1620; --card: #16222f; --line: #263548; --text: #e8eef5; --muted: #8da2b8;
+    --ok: #3ddc97; --warn: #ffb547; --bad: #ff5d6c; --accent: #4cc9f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; flex: none; }
+  h1 { font-size: 24px; line-height: 1; margin: 0; letter-spacing: .14em; }
+  .fullform { color: var(--muted); font-size: 12px; letter-spacing: .06em; margin-top: 4px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { padding: 4px 12px; border-radius: 99px; font-size: 13px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); }
+  .pill.bad { color: var(--bad); border-color: var(--bad); }
+  main { max-width: 1150px; margin: 0 auto; padding: 20px 24px 40px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  .span12 { grid-column: span 12; } .span7 { grid-column: span 7; } .span5 { grid-column: span 5; } .span6 { grid-column: span 6; }
+  @media (max-width: 860px) { .span7, .span5, .span6 { grid-column: span 12; } }
+  #banner { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; font-size: 17px; }
+  #banner.ok { border-color: var(--ok); } #banner.bad { border-color: var(--bad); background: #2a1620; } #banner.warn { border-color: var(--warn); }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: #1d2c3d; color: var(--text); padding: 9px 16px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--ok); color: #05261a; border-color: var(--ok); font-weight: 700; }
+  button.danger { background: var(--bad); color: #2b0509; border-color: var(--bad); font-weight: 700; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .radar-wrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  svg { width: 300px; height: 300px; flex: none; }
+  .readings { flex: 1; min-width: 190px; display: grid; gap: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #111b27; border-radius: 10px; }
+  .row b { font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .tag { padding: 2px 9px; border-radius: 99px; font-size: 12px; border: 1px solid var(--line); white-space: nowrap; }
+  .tag.sent { color: var(--bad); border-color: var(--bad); } .tag.pending { color: var(--warn); border-color: var(--warn); }
+  .tag.cancelled, .tag.cancelled_after_sent { color: var(--ok); border-color: var(--ok); }
+  a { color: var(--accent); }
+  label { display: block; margin: 10px 0 4px; color: var(--muted); font-size: 13px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  select { width: 100%; padding: 8px; background: #111b27; color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
+  iframe { width: 100%; height: 220px; border: 0; border-radius: 10px; background: #111b27; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .det { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 3 A21 21 0 0 1 45 24" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      <path d="M24 45 A21 21 0 0 1 3 24" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      <path d="M6 24 Q24 9 42 24 Q24 39 6 24 Z" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="6.5" fill="#4cc9f0"/><circle cx="24" cy="24" r="2.6" fill="#0e1620"/>
+    </svg>
+    <div>
+      <h1>VISTA</h1>
+      <div class="fullform">Vision Inspired Smart Travel Assistant</div>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+</header>
+
+<main>
+  <section class="card span12" id="banner"></section>
+
+  <section class="card span6">
+    <h2>User location</h2>
+    <iframe id="map" title="map"></iframe>
+    <p class="muted" id="gpstext" style="margin-bottom:0"></p>
+  </section>
+
+  <section class="card span6">
+    <h2>Latest alert footage</h2>
+    <div id="latest"></div>
+  </section>
+
+  <section class="card span12">
+    <h2>Alert history</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Type</th><th>Status</th><th>Details</th><th>Footage</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table>
+    <p class="muted" id="privacy"></p>
+  </section>
+
+  <section class="card span12">
+    <h2>Demo controls (for testing without hardware)</h2>
+    <p class="muted" style="margin-top:0">Or open the <a href="/cane" target="_blank">virtual cane</a> (sensor sliders + SOS / Cancel buttons) in a second window or on your phone.</p>
+    <div class="btnrow">
+      <button class="danger" onclick="post('/api/trigger',{type:'fall',source:'dashboard'})">Simulate fall</button>
+      <button class="danger" onclick="post('/api/trigger',{type:'sos',source:'dashboard'})">Simulate SOS button</button>
+      <button class="primary" onclick="post('/api/cancel')">Cancel / mark as mistake</button>
+    </div>
+  </section>
+</main>
+<footer style="text-align:center;color:var(--muted);font-size:12px;padding:0 0 28px">VISTA · Vision Inspired Smart Travel Assistant · Team Vision Guards · Dreamovation 2.0</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let lastClip = null;
+
+function post(url, body) {
+  return fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})}).then(refresh);
+}
+const TYPE = {fall: 'Fall', sos: 'SOS'};
+const LABEL = {pending: 'Waiting (can cancel)', sending: 'Sending…', sent: 'Alert sent', cancelled: 'Cancelled – nothing sent', cancelled_after_sent: 'Marked as mistake'};
+
+function render(d) {
+  const pill = (t, c) => `<span class="pill ${c}">${t}</span>`;
+  $('pills').innerHTML =
+    pill(d.device_online ? 'Device online' : (d.simulated ? 'Simulation mode' : 'Device offline'), d.device_online ? 'ok' : 'warn') +
+    pill(d.camera_connected ? 'Camera ok' : 'Camera not connected', d.camera_connected ? 'ok' : 'bad') +
+    pill(d.telegram_ready ? 'Telegram ready' : 'Telegram: dry run', d.telegram_ready ? 'ok' : 'warn') +
+    pill('Battery ' + d.battery + '%', d.battery > 20 ? 'ok' : 'bad');
+
+  // banner
+  const b = $('banner'), p = d.pending, last = d.events[0];
+  if (p) {
+    b.className = 'card span12 bad';
+    b.innerHTML = `<div><b>${p.type === 'fall' ? 'FALL detected' : 'SOS pressed'}</b> – alert goes to the caregiver in <b>${p.seconds_left}s</b> unless cancelled.</div>
+      <button class="primary" onclick="post('/api/cancel')">I'm safe – cancel</button>`;
+  } else if (last && last.status === 'sent') {
+    b.className = 'card span12 warn';
+    b.innerHTML = `<div><b>Alert sent</b> to the caregiver (${TYPE[last.type]}, ${last.time}).</div>
+      <button onclick="post('/api/cancel')">It was a mistake – tell the caregiver</button>`;
+  } else {
+    b.className = 'card span12 ok';
+    b.innerHTML = `<div><b>All clear.</b> No active alerts. No video is recorded or stored while everything is normal.</div>`;
+  }
+
+  // map
+  const {lat, lng} = d.gps, bb = 0.004;
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - bb},${lat - bb},${lng + bb},${lat + bb}&marker=${lat},${lng}&layer=mapnik`;
+  if ($('map').dataset.src !== src) { $('map').dataset.src = src; $('map').src = src; }
+  $('gpstext').innerHTML = `${lat.toFixed(5)}, ${lng.toFixed(5)} ${d.gps.real ? '' : '(default location – no GPS fix yet)'} · <a target="_blank" href="https://www.google.com/maps?q=${lat},${lng}">Open in Google Maps</a>`;
+
+  // latest footage (only exists for alerts that were really sent)
+  const withClip = d.events.find(e => e.clip);
+  if (withClip) {
+    if (lastClip !== withClip.clip) {
+      lastClip = withClip.clip;
+      $('latest').innerHTML = `<video controls playsinline style="width:100%;border-radius:10px;background:#000" src="/clips/${withClip.clip}"></video>
+        <p class="muted" style="margin-bottom:0">${TYPE[withClip.type]} at ${withClip.time} · ${d.pre_seconds}s before + ${d.post_seconds}s after</p>`;
+    }
+  } else {
+    lastClip = null;
+    $('latest').innerHTML = '<p class="muted">No footage. Video is only saved when a fall or SOS alert is actually sent.</p>';
+  }
+
+  // history
+  $('events').innerHTML = d.events.length ? d.events.map(e => `<tr>
+      <td>${e.time}</td><td>${TYPE[e.type]}</td>
+      <td><span class="tag ${e.status}">${LABEL[e.status] || e.status}</span></td>
+      <td class="muted">${e.note || ''}</td>
+      <td>${e.clip ? `<a href="/clips/${e.clip}" target="_blank">Play clip</a>` : '–'}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="muted">No alerts yet.</td></tr>';
+  $('privacy').textContent = `Privacy: no live camera view. Only the last ${d.pre_seconds}s are held in memory and discarded continuously. A clip is saved only when an alert is sent, and deleted if the user marks it as a mistake.`;
+}
+
+function refresh() { return fetch('/api/state').then(r => r.json()).then(render).catch(() => {}); }
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>
